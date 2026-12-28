@@ -17,6 +17,6 @@
 - `reviews/review.md` 试玩评审，按 v1.0/S01-S03 定位
 - `verifier/verify.py` 黑盒验证器（与参考解分离）
 - `task.md` 范围说明；`workspace/README.md` 初始素材说明；`CHANGELOG.md` 版本历史
-- `LICENSE-NOTICE.md` 来源与授权；`ACCEPTANCE_MATRIX.md` 验收逐条映射
+- `LICENSE-NOTICE.md` 来源与授权；`ACCEPTANCE_MATRIX.md` 验收逐条映射；`verification-log.md` 真实验证日志
 
 可供量：本单 1 套，同结构可续供。

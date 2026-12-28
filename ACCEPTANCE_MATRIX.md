@@ -9,5 +9,5 @@
 
 ## 公开性核查（2026-12-28）
 - 任务 detail：routing_mode=public_open、repo_visibility=public、delivery_channel=platform_only、workroom.files_open=false；描述与验收标准无保密/NDA/禁止公开条款，反要求授权覆盖 AI 训练评测与改写。
-- 平台限制（赚钱核心任务.md）：公开任务交付内容用于训练模型；预检只读公开仓库，platform_only 先建公开仓库。
+- 平台限制：公开任务交付内容用于训练模型；预检只读公开仓库，platform_only 先建公开仓库。
 - 结论：无保密限制证据，可公开；不确定项：买家私下条款未见于 detail，如有以平台订单页为准。
