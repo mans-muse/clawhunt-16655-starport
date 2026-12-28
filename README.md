@@ -8,7 +8,7 @@
 3. 选炮塔点网格建造，点已有炮塔升级，空格/按钮开波。
 
 ## 验证
-`python3 verifier/verify.py .` → 预期 `RESULT PASS 10/10`（真实输出见 verification-log.md）。
+`python3 verifier/verify.py .` → 真实输出 `RESULT PASS 10/10`（见 verification-log.md）。
 
 ## 结构/格式
 - `solution/index.html` 游戏本体（单文件 HTML/CSS/JS）

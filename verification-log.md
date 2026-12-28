@@ -4,6 +4,7 @@
 
 ```
 $ find . -type f | sort
+./ACCEPTANCE_MATRIX.md
 ./CHANGELOG.md
 ./LICENSE-NOTICE.md
 ./README.md
@@ -12,6 +13,7 @@ $ find . -type f | sort
 ./solution/index.html
 ./task.md
 ./trajectory/trajectory.json
+./verification-log.md
 ./verifier/verify.py
 ./workspace/README.md
 
