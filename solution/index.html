@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>星港防线 v1.0</title>
+<style>body{font-family:sans-serif;background:#0b1020;color:#e8ecff;margin:16px}button{margin:2px;padding:6px 10px}canvas{background:#16213d;border:1px solid #4a6} </style>
+<h1>星港防线 v1.0（场景 S01-S03）</h1><p id="hud"></p>
+<div id="bar"></div><canvas id="c" width="720" height="360"></canvas>
+<p>操作：选炮塔后点网格建造；点已有炮塔升级（最高3级）；空格/按钮开波。固定种子 20261227。</p>
+<script>
+// Starport Defense: 3 levels, 12 waves, 4 tower types, economy, localStorage save. Seed 20261227.
+const SEED=20261227;let rng=SEED;const rnd=()=>{rng=(rng*1103515245+12345)%2147483648;return rng/2147483648};
+const TOWERS={pulse:{name:'脉冲',cost:40,range:95,dmg:9,rate:28,color:'#6cf'},frost:{name:'霜冻',cost:55,range:85,dmg:4,rate:36,slow:.55,color:'#aff'},rail:{name:'轨道',cost:90,range:150,dmg:34,rate:85,color:'#fc6'},nova:{name:'新星',cost:120,range:105,dmg:18,rate:60,splash:48,color:'#f8c'}};
+const LEVELS=[{id:'S01',name:'外港',waves:4,hp:1},{id:'S02',name:'船坞',waves:4,hp:1.55},{id:'S03',name:'核心',waves:4,hp:2.3}];
+let S;function reset(level=0){rng=SEED+level;S={level,wave:0,gold:220,lives:20,towers:[],enemies:[],shots:[],tick:0,running:false,sel:'pulse',log:[]};save();draw()}
+function save(){localStorage.setItem('starport-save-v1',JSON.stringify({level:S.level,wave:S.wave,gold:S.gold,lives:S.lives,towers:S.towers}))}
+function load(){try{let d=JSON.parse(localStorage.getItem('starport-save-v1'));if(d){reset(d.level);Object.assign(S,d);draw();return true}}catch(e){}return false}
+const path=[[0,180],[180,180],[180,80],[420,80],[420,280],[720,280]];
+function advance(){if(S.level<2){S.level++;S.wave=0;S.enemies=[];S.running=false;rng=SEED+S.level;save();msg('进入'+LEVELS[S.level].id+'（保留金币/生命/炮塔）')}else{S.running=false;msg('全部12波完成，胜利')}}
+function spawn(){let lv=LEVELS[S.level];if(S.wave>=lv.waves){advance();return}
+ S.wave++;let n=6+S.wave*2;for(let i=0;i<n;i++)S.enemies.push({x:-i*42,y:180,hp:Math.round((34+S.wave*13)*lv.hp*(0.9+rnd()*0.2)),max:0,seg:0,sp:1.05+S.wave*.06,slow:1,reward:9+S.wave});S.enemies.forEach(e=>e.max=e.hp);S.running=true;S.log.push({t:Date.now(),event:'wave',level:lv.id,wave:S.wave,count:n});save()}
+function msg(m){document.getElementById('hud').textContent=m+' | '+status()}
+function status(){let lv=LEVELS[S.level];return `${lv.id} ${lv.name} 波次${S.wave}/${lv.waves} 金币${S.gold} 生命${S.lives} 炮塔${S.towers.length} 敌人${S.enemies.length}`}
+function step(){if(!S.running)return;S.tick++;
+ for(let e of S.enemies){let a=path[e.seg],b=path[e.seg+1];if(!b){e.hp=0;e.leaked=true;S.lives--;continue}let dx=b[0]-e.x,dy=b[1]-e.y,d=Math.hypot(dx,dy),v=e.sp*e.slow;e.slow=Math.min(1,e.slow+.01);if(d<v){e.x=b[0];e.y=b[1];e.seg++}else{e.x+=dx/d*v;e.y+=dy/d*v}}
+ for(let t of S.towers){let spec=TOWERS[t.type];t.cd--;if(t.cd>0)continue;let targets=S.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-t.x,e.y-t.y)<=spec.range*(1+.12*(t.lv-1)));if(!targets.length)continue;let e=targets[0];let dmg=spec.dmg*(1+.7*(t.lv-1));let hit=spec.splash?S.enemies.filter(x=>Math.hypot(x.x-e.x,x.y-e.y)<=spec.splash):[e];hit.forEach(x=>{x.hp-=dmg;if(spec.slow)x.slow=spec.slow});S.shots.push({x:t.x,y:t.y,x2:e.x,y2:e.y,ttl:5});t.cd=spec.rate}
+ for(let e of S.enemies)if(e.hp<=0&&!e.dead){e.dead=true;if(!e.leaked)S.gold+=e.reward}
+ S.enemies=S.enemies.filter(e=>!e.dead);S.shots=S.shots.filter(s=>--s.ttl>0);
+ if(S.lives<=0){S.running=false;msg('失败：生命耗尽')}
+ else if(!S.enemies.length){S.running=false;S.gold+=25;S.log.push({t:Date.now(),event:'clear',level:LEVELS[S.level].id,wave:S.wave,gold:S.gold,lives:S.lives});save();if(S.wave>=LEVELS[S.level].waves)advance();else msg('波次结算完成 +25金币')}
+ draw()}
+function draw(){let x=document.getElementById('c').getContext('2d');x.clearRect(0,0,720,360);x.strokeStyle='#789';x.lineWidth=26;x.beginPath();path.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+ x.strokeStyle='#2a3a5f';x.lineWidth=1;for(let i=0;i<=720;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,360);x.stroke()}for(let i=0;i<=360;i+=40){x.beginPath();x.moveTo(0,i);x.lineTo(720,i);x.stroke()}
+ for(let t of S.towers){x.fillStyle=TOWERS[t.type].color;x.beginPath();x.arc(t.x,t.y,14+3*t.lv,0,7);x.fill();x.fillStyle='#000';x.fillText(t.lv,t.x-3,t.y+4)}
+ for(let e of S.enemies){x.fillStyle='#f66';x.fillRect(e.x-10,e.y-10,20,20);x.fillStyle='#0f0';x.fillRect(e.x-10,e.y-15,20*Math.max(0,e.hp/e.max),4)}
+ x.strokeStyle='#ff8';for(let s of S.shots){x.beginPath();x.moveTo(s.x,s.y);x.lineTo(s.x2,s.y2);x.stroke()}
+ document.getElementById('hud').textContent=status()+' | 已选:'+TOWERS[S.sel].name}
+let bar=document.getElementById('bar');
+Object.entries(TOWERS).forEach(([k,v])=>{let b=document.createElement('button');b.textContent=`${v.name} $${v.cost}`;b.onclick=()=>{S.sel=k;draw()};bar.appendChild(b)});
+[['开波',spawn],['存档',()=>{save();msg('已存档')}],['读档',()=>msg(load()?'已读档':'无存档')],['重开',()=>reset(0)]].forEach(([n,f])=>{let b=document.createElement('button');b.textContent=n;b.onclick=f;bar.appendChild(b)});
+document.getElementById('c').onclick=ev=>{let r=ev.target.getBoundingClientRect(),x=Math.round((ev.clientX-r.left)/40)*40+20,y=Math.round((ev.clientY-r.top)/40)*40+20;
+ let t=S.towers.find(t=>Math.hypot(t.x-x,t.y-y)<24);if(t){let cost=35*t.lv;if(t.lv<3&&S.gold>=cost){S.gold-=cost;t.lv++;S.log.push({event:'upgrade',type:t.type,lv:t.lv})}else msg('无法升级');}
+ else{let spec=TOWERS[S.sel];if(S.gold>=spec.cost){S.gold-=spec.cost;S.towers.push({type:S.sel,x,y,lv:1,cd:0});S.log.push({event:'build',type:S.sel,x,y})}else msg('金币不足')}
+ save();draw()};
+reset(0);setInterval(step,33);
+</script></html>
