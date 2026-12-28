@@ -1,0 +1,6 @@
+version,scene,path,kind
+v1.0,S01,solution/index.html,game
+v1.0,S02,solution/index.html,game
+v1.0,S03,solution/index.html,game
+v1.0,S01,trajectory/trajectory.json,trajectory
+v1.0,S01,reviews/review.md,review
