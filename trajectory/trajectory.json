@@ -1,0 +1,27 @@
+{
+ "version": "v1.0",
+ "seed": 20261227,
+ "frames": [
+  {
+   "t": "2026-12-28T09:55:00+08:00",
+   "scene": "S01",
+   "action": "build pulse at (140,140); build frost at (260,140)",
+   "screen": "canvas 720x360, HUD S01 wave0 gold125 lives20",
+   "result": "towers=2"
+  },
+  {
+   "t": "2026-12-28T09:55:05+08:00",
+   "scene": "S01",
+   "action": "start wave 1",
+   "screen": "8 enemies on path",
+   "result": "wave=1 running"
+  },
+  {
+   "t": "2026-12-28T09:56:10+08:00",
+   "scene": "S01",
+   "action": "wave clear (simulated contract run)",
+   "screen": "settlement +25 gold",
+   "result": "gold>=150 lives=20"
+  }
+ ]
+}
